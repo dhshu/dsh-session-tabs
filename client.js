@@ -194,7 +194,7 @@ html[data-windows-titlebar] .dsh-tab-pagebar{top:calc(var(--dsh-windows-titlebar
 .dsh-tab-pagebar__icon{position:relative;flex:none;width:16px;height:16px;display:grid;place-items:center;
   color:var(--dsw-alias-label-tertiary)}
 .dsh-tab-pagebar__tab[aria-selected=true] .dsh-tab-pagebar__icon{color:var(--dsw-alias-label-secondary)}
-.dsh-tab-pagebar__label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-tab-pagebar__label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsh-tab-pagebar__dot{flex:none;width:6px;height:6px;border-radius:50%}
 .dsh-tab-pagebar__dot[data-signal=running]{background:var(--dsw-alias-state-business-primary);
   animation:dsh-tab-pulse 1.6s ease-in-out infinite}

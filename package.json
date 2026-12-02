@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-tabs",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Browser-style conversation tabs for DeepSeek Harness, placed in the window title row",
   "type": "module",
   "license": "MIT",
