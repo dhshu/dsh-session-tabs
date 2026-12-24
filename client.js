@@ -24,7 +24,7 @@
  * - 新建对话 = `ctx.uiWorkspace.startSession()`（官方「新会话」入口，复用空白会话）；
  * - 归档会话 = `ctx.uiWorkspace.archiveSession(id, { stopActivity })`（官方归档入口）；
  * - 当前会话 = 官方会话目录里 `retainedBy.mainView > 0` 的那一条（官方 DocumentTitle 同款读法）；
- * - 运行/等待/未读 = 官方 `useSessionStatus` 投影；
+ * - 运行/等待/未读 = 官方 `useSessionStatus` 投影（`@deepseek-ai/dsh-client-ui-session-status`）；
  * - 文字 = `ctx.locale.register` + 座位 `locale` 选项注入的 `t`。
  *
  * 最右侧的产物侧栏开关沿用官方会话头部角上的按钮（位于标签栏下一行最右）。
@@ -1432,7 +1432,7 @@ html[data-windows-titlebar] .dsh-tab-pagebar{top:calc(var(--dsh-windows-titlebar
 
     // ── 插件入口 ────────────────────────────────────────────────────────────
     return {
-      inject: ['slots', 'locale', 'sessions', 'uiWorkspace', 'workspaces', 'layout'],
+      inject: ['slots', 'locale', 'sessions', 'uiWorkspace', 'workspaces', 'layout', 'uiSession:sessionStatus'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'dsh-session-tabs: dictionaries')
 
