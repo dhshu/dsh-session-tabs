@@ -103,16 +103,15 @@ window.__ModuleLoader__.load({
     // 原版把帧改成三行、在会话区顶部让出 44px。这里改成：帧保持官方两行网格
     // （左栏 + 会话列 + 右栏 | shell.bottom），标签栏绝对定位填进 AppFrame 已经预留的
     // 标题行（html[data-windows-titlebar] 下 .frame 的 padding-top），不占会话内容高度。
-    // 左缘用官方在帧上算出的左栏宽度变量（--dsh-windows-sidebar-width），标签栏只横跨
-    // 会话列 + 右栏；窗口按钮在图层的右上角，标签栏右缘留出 140px 避让。
-    // 侧栏折叠后左栏宽度为 0，官方把「展开侧栏 / 新会话」控件放进标题行左上角
-    // （shell.leading，z-index 15，在浮层 20 之下），所以标签栏要让出这一段：
-    // 帧的 data-sidebar-collapsed 只在桌面端折叠时出现。
+    // 左缘要同时避开侧栏品牌、官方 Windows 标题栏菜单（应用 / 编辑，从 48px 起、
+    // 约 200px 宽）和侧栏折叠后的两个 28px 控件；右缘留出 140px 避让窗口按钮。
+    // 侧栏宽度由 JS 实测写入 --dsh-tab-left，菜单右缘由 [data-windows-menu] 实测写入
+    // --dsh-tab-menu-right，避免把菜单宽度写死。
     const FRAME_CSS = `
 [data-windows-titlebar] .dsh-tab-pagebar {
   top: 0 !important;
   right: 140px !important;
-  left: max(var(--dsh-windows-sidebar-width, 0px), var(--dsh-frame-leading-clearance, 24px)) !important;
+  left: max(var(--dsh-tab-left, 0px), var(--dsh-tab-menu-right, 0px), var(--dsh-windows-sidebar-width, 0px), var(--dsh-frame-leading-clearance, 24px)) !important;
   padding-left: 12px;
   border-top-left-radius: 0 !important;
   background: transparent;
@@ -1158,7 +1157,8 @@ html[data-windows-titlebar] .dsh-tab-pagebar{top:calc(var(--dsh-windows-titlebar
         }, [])
 
         // 标签栏在 shell.overlay 里绝对定位：左边缘跟住左栏宽度（左栏折叠时为 0，
-        // 桌面端折叠侧栏时由 CSS 的 clearance 变量继续右移，避开窗口按钮）
+        // 桌面端折叠侧栏时由 CSS 的 clearance 变量继续右移，避开窗口按钮）；
+        // 同时实测官方标题栏菜单的右缘，避免标签压住「应用 / 编辑」菜单。
         useEffect(() => {
           const bar = barRef.current
           const overlay = bar === null ? null : bar.closest('[data-shell-overlay]')
@@ -1178,6 +1178,10 @@ html[data-windows-titlebar] .dsh-tab-pagebar{top:calc(var(--dsh-windows-titlebar
             }
             const width = sidebarCol === null ? 0 : sidebarCol.getBoundingClientRect().width
             bar.style.setProperty('--dsh-tab-left', `${Math.round(width)}px`)
+            const menu = document.querySelector('[data-windows-menu]')
+            const menuRect = menu === null ? null : menu.getBoundingClientRect()
+            const menuRight = menuRect === null || menuRect.width === 0 ? 0 : menuRect.right
+            bar.style.setProperty('--dsh-tab-menu-right', `${Math.round(menuRight)}px`)
           }
           let observer
           if (typeof ResizeObserver === 'function') {
@@ -1189,9 +1193,16 @@ html[data-windows-titlebar] .dsh-tab-pagebar{top:calc(var(--dsh-windows-titlebar
           sync()
           // 座位可能比 sidebar 晚挂载：补几次重试，避免左缘永远算成 0
           const retryTimers = [100, 500, 1500].map((delay) => setTimeout(sync, delay))
+          window.addEventListener('resize', sync)
+          const menuObserver = typeof MutationObserver === 'function'
+            ? new MutationObserver(sync)
+            : null
+          menuObserver?.observe(document.body, { childList: true, subtree: true })
           return () => {
             for (const timer of retryTimers) clearTimeout(timer)
             if (observer !== undefined) observer.disconnect()
+            window.removeEventListener('resize', sync)
+            menuObserver?.disconnect()
           }
         }, [])
 
